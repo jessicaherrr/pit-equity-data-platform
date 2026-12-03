@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: research_features_daily
+    description: >
+      Grain: one row per (security_id, trade_date). Every feature uses only data
+      public at trade_date's close. Each *_known_date column is the day the source
+      value behind a feature became public; no_look_ahead checks all of them.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [security_id, trade_date]}
+    columns:
+      - name: equity_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__equity
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "book_to_market is not null"}
+      - name: net_income_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__net_income
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "earnings_yield is not null or roa is not null"}
+      - name: assets_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__assets
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "roa is not null or asset_growth is not null"}
+      - name: assets_year_ago_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__assets_year_ago
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "asset_growth is not null"}
+      - name: net_income_year_ago_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__net_income_year_ago
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "earnings_change is not null"}
+      - name: shares_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__shares
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "market_cap is not null"}
+      - name: dgs10_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__dgs10
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "yield_curve_slope is not null"}
+      - name: dgs2_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__dgs2
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "yield_curve_slope is not null"}
+      - name: cpi_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__cpi
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "cpi_yoy is not null"}
+      - name: cpi_year_ago_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__cpi_year_ago
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "cpi_yoy is not null"}
+      - name: fed_funds_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__fed_funds
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "fed_funds_rate is not null"}
+      - name: microstructure_known_date
+        data_tests:
+          - no_look_ahead:
+              name: no_look_ahead__microstructure
+              arguments: {as_of: trade_date}
+              config: {severity: error}
+          - not_null_where:
+              arguments: {condition: "spread_bps is not null or order_imbalance is not null"}
+
+  - name: research_labels_daily
+    description: >
+      Grain: one row per (security_id, trade_date). Forward returns only. Kept apart
+      from the feature table so labels can never be used as features by accident.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [security_id, trade_date]}
+
+  - name: research_features_naive_daily
+    description: DELIBERATELY LEAKY copy of the feature table, for the leakage demo only.
+    config: {tags: [leaky]}

@@ -1,0 +1,14 @@
+# DuckDB file in the gold layer of the lake. PIT_DATA_DIR must be an absolute
+# path (the Makefile exports it) because dbt resolves relative paths against
+# whichever folder it is started from.
+#
+# PIT_WAREHOUSE overrides the database file only. The look-ahead test uses it
+# to run dbt tests against a copy with a deliberately bad row in it.
+pit:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('PIT_WAREHOUSE', env_var('PIT_DATA_DIR') ~ '/gold/warehouse.duckdb') }}"
+      extensions: [delta]
+      threads: 4

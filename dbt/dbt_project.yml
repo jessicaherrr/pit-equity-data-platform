@@ -1,0 +1,32 @@
+name: pit
+version: "1.0.0"
+config-version: 2
+profile: pit
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # My adjusted close vs the vendor's: relative differences above this are outliers.
+  adjustment_tolerance: 0.001
+  # Share of price rows allowed to be outliers before the build fails.
+  adjustment_max_outlier_share: 0.01
+  # Tick-built daily volume vs the vendor's daily volume.
+  tick_volume_tolerance: 0.001
+
+models:
+  pit:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+    research:
+      +materialized: table
+    data_quality:
+      +materialized: table
+      +tags: [data_quality]

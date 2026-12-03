@@ -1,0 +1,128 @@
+version: 2
+
+models:
+  - name: dim_security
+    description: "Grain: one row per security. security_id = 'S' + current CIK."
+    columns:
+      - name: security_id
+        data_tests: [unique, not_null]
+      - name: cik
+        description: One share class per issuer in this universe, so CIK is unique too.
+        data_tests:
+          - unique:
+              config:
+                where: cik is not null
+
+  - name: dim_ticker_history
+    description: "Grain: one row per (security, ticker, validity window). Half-open windows."
+    data_tests:
+      - no_overlapping_windows:
+          arguments: {partition_by: security_id}
+      - no_overlapping_windows:
+          arguments: {partition_by: ticker}
+          description: A ticker must not point at two securities at the same time (reuse).
+      - expression_is_true:
+          arguments: {expression: valid_from < valid_to}
+    columns:
+      - name: security_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_security'), field: security_id}
+
+  - name: dim_trading_calendar
+    description: "Grain: one row per trading day, derived from the price data."
+    columns:
+      - name: trade_date
+        data_tests: [unique, not_null]
+
+  - name: fct_prices_daily
+    description: "Grain: one row per (security_id, trade_date)."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [security_id, trade_date]}
+      - expression_is_true:
+          arguments: {expression: "low <= high and close between low and high and open between low and high"}
+          config: {severity: warn}
+      - failing_share_below:
+          arguments:
+            failing: "abs(ret_vs_vendor_diff) > {{ var('adjustment_tolerance') }}"
+            max_share: "{{ var('adjustment_max_outlier_share') }}"
+          description: My daily adjusted return agrees with the vendor's on at least 99% of rows.
+      - failing_share_below:
+          name: adjustment_reconciliation_has_no_outliers
+          arguments:
+            failing: "abs(adj_vs_vendor_rel_diff) > {{ var('adjustment_tolerance') }}"
+            max_share: 0
+          description: Any level disagreement is reported (warn); dq_adjustment_reconciliation lists them.
+          config: {severity: warn}
+    columns:
+      - name: security_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_security'), field: security_id}
+      - name: trade_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_trading_calendar'), field: trade_date}
+              config: {severity: warn}
+      - name: close
+        data_tests:
+          - not_null
+          - expression_is_true:
+              arguments: {expression: close > 0}
+      - name: adj_factor
+        data_tests:
+          - expression_is_true:
+              arguments: {expression: adj_factor > 0 and adj_factor <= 1.000001}
+              description: Backward adjustment only scales history down.
+
+  - name: fct_fundamentals_pit
+    description: >
+      Grain: one row per version of a reported number, i.e. per
+      (security_id, metric, period_type, period_start, period_end, version_number).
+      Bitemporal: period_* is business time, known_date / valid_from / valid_to is knowledge time.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination: [security_id, metric, period_type, period_start, period_end, version_number]
+      - expression_is_true:
+          arguments: {expression: valid_from <= valid_to}
+      - expression_is_true:
+          arguments: {expression: known_date >= filed_date}
+          description: A number is never usable before EDGAR's filing date.
+      - expression_is_true:
+          arguments: {expression: "known_date >= period_end"}
+          description: Nothing is known before the period it describes has ended.
+          config: {severity: warn}
+    columns:
+      - name: known_date
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+
+  - name: fct_macro_vintages
+    description: "Grain: one row per (series_id, observation_date, valid_from) vintage."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [series_id, observation_date, valid_from]}
+      - no_overlapping_windows:
+          arguments: {partition_by: "series_id || observation_date::varchar"}
+      - expression_is_true:
+          arguments: {expression: valid_from >= observation_date}
+          description: A value cannot be published before the period it measures starts.
+
+  - name: fct_microstructure_daily
+    description: "Grain: one row per (security_id, trade_date). SYNTHETIC ticks."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [security_id, trade_date]}
+    columns:
+      - name: security_id
+        data_tests: [not_null]
+      - name: is_synthetic
+        data_tests:
+          - accepted_values:
+              arguments: {values: [true]}

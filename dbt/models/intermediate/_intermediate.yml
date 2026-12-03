@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int_fundamentals_timeline
+    description: "Grain: (security_id, metric, as_of). The latest known value from as_of onward."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [security_id, metric, as_of]}
+      - expression_is_true:
+          arguments: {expression: source_known_date <= as_of}
+      - expression_is_true:
+          arguments: {expression: year_ago_known_date <= as_of}
+          config:
+            where: year_ago_known_date is not null
+
+  - name: int_macro_timeline
+    description: "Grain: (series_id, as_of). The newest observation's value as known from as_of onward."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [series_id, as_of]}
+      - expression_is_true:
+          arguments: {expression: source_known_date <= as_of}
+
+  - name: int_price_features
+    description: "Grain: (security_id, trade_date). Features from the security's own prices."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments: {combination: [security_id, trade_date]}
+
+  - name: int_fundamentals_timeline_naive
+    description: Naive timeline for the leakage demo. Keyed by period_end, latest restated value.
+    config: {tags: [leaky]}
+
+  - name: int_macro_timeline_naive
+    description: Naive macro timeline for the leakage demo. Keyed by observation_date, current vintage.
+    config: {tags: [leaky]}

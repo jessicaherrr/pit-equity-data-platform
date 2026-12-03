@@ -1,0 +1,23 @@
+select
+    security_id,
+    ticker as tiingo_ticker,
+    date as trade_date,
+    open,
+    high,
+    low,
+    close,
+    volume,
+    div_cash,
+    split_factor,
+    adj_factor,
+    adj_open,
+    adj_high,
+    adj_low,
+    adj_close,
+    cum_split_factor,
+    ret_1d,
+    vendor_adj_close,
+    vendor_adj_factor,
+    adj_vs_vendor_rel_diff,
+    source_ingested_at
+from {{ source('silver', 'prices_daily') }}

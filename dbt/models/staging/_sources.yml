@@ -1,0 +1,32 @@
+version: 2
+
+# Silver Delta tables written by the Spark jobs. DuckDB reads them in place with
+# delta_scan, so there is no copy step between Spark and dbt.
+sources:
+  - name: silver
+    config:
+      meta:
+        external_location: "delta_scan('{{ env_var('PIT_DATA_DIR') }}/silver/{name}')"
+    tables:
+      - name: security_master
+        description: One row per security in the universe, with Tiingo coverage status.
+      - name: ticker_history
+        description: Ticker validity windows per security (half-open).
+      - name: security_cik_history
+        description: CIK validity windows per security (half-open).
+      - name: prices_daily
+        description: Raw and adjusted daily prices; my adjustment factor next to the vendor's.
+      - name: corporate_actions
+        description: Splits and dividends by ex-date.
+      - name: fundamentals_pit
+        description: Every version of every curated XBRL number, with its known_date.
+      - name: macro_vintages
+        description: ALFRED observations with every vintage, as half-open validity windows.
+      - name: microstructure_daily
+        description: Daily features from SYNTHETIC ticks.
+      - name: trades_clean
+        description: SYNTHETIC trades that passed every cleaning rule.
+      - name: quotes_clean
+        description: SYNTHETIC quotes that passed every cleaning rule.
+      - name: tick_quality
+        description: Rows rejected per (date, symbol, stream, reason).
