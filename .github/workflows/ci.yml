@@ -1,0 +1,64 @@
+# No API keys anywhere in CI. The end-to-end job runs the whole pipeline on
+# the fixture dataset (fictional companies, generated files in the real formats).
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  PIT_DATA_DIR: ${{ github.workspace }}/data_fixture
+  PIT_CONFIG_DIR: ${{ github.workspace }}/tests/fixtures/config
+  SPARK_PROFILE: ci
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: sqlfluff
+        run: uv run sqlfluff lint dbt/models dbt/macros dbt/tests
+      - name: dbt parse
+        run: uv run dbt parse --project-dir dbt --profiles-dir dbt
+      - name: unit tests
+        run: uv run pytest -m "not spark and not e2e"
+
+  fixture-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      # Delta Lake's jars are fetched from Maven by Spark on first start.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.ivy2
+            ~/.ivy2.5.2
+          key: ivy-${{ hashFiles('uv.lock') }}
+      - name: fixture pipeline (raw -> bronze -> silver -> dbt build -> research)
+        run: make fixture-e2e
+      - name: all tests, including Spark and the look-ahead injection test
+        run: uv run pytest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixture-research-output
+          path: data_fixture/research/
