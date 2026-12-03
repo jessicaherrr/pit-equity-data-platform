@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: dq_adjustment_reconciliation
+    description: "Grain: one row per security. My adjusted prices and returns vs the vendor's."
+  - name: dq_restatements
+    description: "Grain: one row per (metric, period_type). Restatement frequency and size."
+  - name: dq_survivorship
+    description: "Grain: one row per delisting category plus a total row."
+  - name: dq_tick_reconciliation
+    description: "Grain: one row per (security, trade_date) with synthetic ticks."
+    data_tests:
+      - expression_is_true:
+          name: tick_volume_reconciles_to_daily_bar
+          arguments: {expression: "abs(volume_rel_diff) <= {{ var('tick_volume_tolerance') }}"}
+      - expression_is_true:
+          name: tick_ohlc_reconciles_to_daily_bar
+          arguments: {expression: ohlc_matches}
+  - name: dq_trading_day_gaps
+    description: "Grain: one row per security with prices."
+    data_tests:
+      - expression_is_true:
+          name: no_trading_day_gaps
+          arguments: {expression: missing_days = 0}
+          description: Any gap is reported. Real data has rare halts, so this only warns.
+          config: {severity: warn}
+      - failing_share_below:
+          name: trading_day_gaps_are_rare
+          arguments:
+            failing: missing_days > 0.005 * expected_days
+            max_share: 0.02
+          description: Fails if more than 2% of securities miss more than 0.5% of their trading days.
+  - name: dq_lookahead_exposure
+    description: "Grain: one row per feature input. How early the naive feature table is."
+  - name: dq_macro_revisions
+    description: "Grain: one row per macro series. First release vs current vintage."
+  - name: dq_tick_rejections
+    description: "Grain: one row per (stream, reason_code)."
