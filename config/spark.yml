@@ -1,0 +1,62 @@
+# Spark profiles. Pick one with SPARK_PROFILE=small|medium|large (default small).
+#
+# Everything runs in local mode: the driver is also the only executor, so
+# driver_memory is the whole Spark heap. On a 16 GB laptop I give Spark at most
+# 10 GB and leave the rest for the OS, Python workers and DuckDB.
+#
+# Settings shared by every profile live under `common`. Notes on why each one
+# is set are in docs/performance.md.
+
+common:
+  spark.sql.session.timeZone: UTC
+  spark.sql.adaptive.enabled: "true"
+  spark.sql.adaptive.coalescePartitions.enabled: "true"
+  spark.sql.adaptive.skewJoin.enabled: "true"
+  # A partition counts as skewed if it is 5x the median and over 64 MB.
+  spark.sql.adaptive.skewJoin.skewedPartitionFactor: "5"
+  spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes: 64m
+  spark.sql.autoBroadcastJoinThreshold: 32m
+  spark.sql.parquet.compression.codec: zstd
+  spark.databricks.delta.optimizeWrite.enabled: "true"
+  spark.databricks.delta.autoCompact.enabled: "false"
+  spark.sql.sources.partitionOverwriteMode: dynamic
+  spark.ui.showConsoleProgress: "false"
+
+profiles:
+  # CI and the fixture run: two cores, no Spark UI, tiny shuffles.
+  ci:
+    master: local[2]
+    driver_memory: 2g
+    conf:
+      spark.sql.shuffle.partitions: "4"
+      spark.ui.enabled: "false"
+      spark.sql.files.maxPartitionBytes: 32m
+
+  # ~10M trades. Fits in 4 GB.
+  small:
+    master: local[*]
+    driver_memory: 4g
+    conf:
+      spark.sql.shuffle.partitions: "16"
+      spark.sql.files.maxPartitionBytes: 64m
+
+  # ~100M trades. Four tasks at a time, not one per core: the busiest symbol-day
+  # is a single window partition, and with 10 tasks sharing 8 GB each sort got
+  # ~450 MB, spilled hundreds of small files and ran out of heap reading them back.
+  medium:
+    master: local[4]
+    driver_memory: 8g
+    conf:
+      spark.sql.shuffle.partitions: "64"
+      spark.sql.files.maxPartitionBytes: 128m
+
+  # ~500M trades. Needs ~40 GB of free disk for shuffle spill and the Delta output.
+  # Same reasoning as medium for the task count. Not yet measured.
+  large:
+    master: local[4]
+    driver_memory: 10g
+    conf:
+      spark.sql.shuffle.partitions: "200"
+      spark.sql.files.maxPartitionBytes: 128m
+      spark.local.dir: ${PIT_DATA_DIR}/_spark_tmp
+      spark.sql.adaptive.advisoryPartitionSizeInBytes: 128m

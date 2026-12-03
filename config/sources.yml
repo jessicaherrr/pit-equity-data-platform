@@ -1,0 +1,49 @@
+# External data sources. API keys and the SEC contact string come from .env,
+# never from this file.
+
+edgar:
+  # SEC requires a User-Agent with a name and contact email on every request.
+  user_agent_env: SEC_USER_AGENT
+  # SEC's fair-access limit is 10 requests/second. I stay at 8 so retries and
+  # clock jitter never push me over.
+  max_requests_per_second: 8
+  companyfacts_zip_url: https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip
+  company_tickers_url: https://www.sec.gov/files/company_tickers.json
+  submissions_base_url: https://data.sec.gov/submissions
+  # The bulk zip is rebuilt nightly and is about 1.3 GB, so I only re-download weekly.
+  cache_max_age_days: 7
+
+fred:
+  api_key_env: FRED_API_KEY
+  base_url: https://api.stlouisfed.org/fred
+  # FRED allows 120 requests/minute per key.
+  max_requests_per_minute: 60
+  page_limit: 100000
+  cache_max_age_days: 7
+  # Series pulled with their full ALFRED vintage history.
+  series:
+    CPIAUCSL: CPI for all urban consumers, all items, seasonally adjusted (monthly)
+    UNRATE: Unemployment rate (monthly)
+    PAYEMS: All employees, total nonfarm payrolls (monthly)
+    GDPC1: Real GDP (quarterly)
+    FEDFUNDS: Effective federal funds rate (monthly)
+    DGS10: 10-year Treasury constant maturity yield (daily)
+    DGS2: 2-year Treasury constant maturity yield (daily)
+
+tiingo:
+  api_key_env: TIINGO_API_KEY
+  base_url: https://api.tiingo.com
+  # Public file, no key needed. Updated daily by Tiingo.
+  supported_tickers_url: https://apimedia.tiingo.com/docs/tiingo/daily/supported_tickers.zip
+  # Free tier on 2026-12-02: 50 requests/hour, 1,000/day, 1 GB/month bandwidth.
+  # I keep a little headroom under each.
+  max_requests_per_hour: 45
+  max_requests_per_day: 950
+  # Price files younger than this are reused instead of re-downloaded.
+  # Files for delisted tickers are reused forever because their history is final.
+  cache_max_age_days: 30
+
+synthetic_ticks:
+  # First day of the daily tick partitions in Dagster. Tick days are backfilled
+  # from historical Tiingo bars; there is no live feed to schedule against.
+  partitions_start: "2024-01-02"

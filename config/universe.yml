@@ -1,0 +1,544 @@
+# Research universe.
+#
+# 407 current US large and mid caps plus 54 names that were delisted during
+# the sample (acquired or bankrupt), 461 symbols in total. That stays under
+# the 500 unique symbols a month I budget for Tiingo's free tier. At 50 requests an
+# hour the first full price download takes about 10 hours; it resumes from cache.
+#
+# Fields per security:
+#   ticker           ticker the security trades under today, or traded under last
+#   tiingo_ticker    ticker Tiingo keys the full history under, if different.
+#                    Tiingo re-keys a bankrupt company to its OTC "Q" ticker
+#                    (SIVB -> SIVBQ) and a renamed company to its new ticker (FB -> META).
+#   cik              required for delisted names, because SEC's company_tickers.json
+#                    only lists current filers. Current names are resolved at ingestion.
+#   status           active | delisted
+#   reason           acquired | bankrupt (delisted names only)
+#   previous_tickers ticker changes: the old ticker and the first day of the new one
+#   previous_ciks    successor-issuer changes, same idea
+#
+# Delisted CIKs were typed in by hand. `make validate-universe` checks them
+# against EDGAR's entity names before anything else runs.
+
+# Printed on every research chart.
+dataset_label: "Real data: Tiingo EOD, SEC EDGAR XBRL, ALFRED"
+
+price_start_date: 2011-01-01
+feature_start_date: 2012-01-01
+
+securities:
+  # Technology
+  - {ticker: AAPL}
+  - {ticker: MSFT}
+  - {ticker: NVDA}
+  - {ticker: AVGO}
+  - {ticker: ORCL}
+  - {ticker: CRM}
+  - {ticker: ADBE}
+  - {ticker: AMD}
+  - {ticker: INTC}
+  - {ticker: CSCO}
+  - {ticker: ACN}
+  - {ticker: IBM}
+  - {ticker: INTU}
+  - {ticker: TXN}
+  - {ticker: QCOM}
+  - {ticker: AMAT}
+  - {ticker: NOW}
+  - {ticker: MU}
+  - {ticker: LRCX}
+  - {ticker: ADI}
+  - {ticker: KLAC}
+  - {ticker: PANW}
+  - {ticker: SNPS}
+  - {ticker: CDNS}
+  - {ticker: ANET}
+  - {ticker: MSI}
+  - {ticker: APH}
+  - {ticker: ROP}
+  - {ticker: FTNT}
+  - {ticker: ADSK}
+  - {ticker: MCHP}
+  - {ticker: NXPI}
+  - {ticker: TEL}
+  - {ticker: IT}
+  - {ticker: CTSH}
+  - {ticker: HPQ}
+  - {ticker: HPE}
+  - {ticker: GLW}
+  - {ticker: KEYS}
+  - {ticker: "ON"}  # quoted: YAML 1.1 reads a bare ON as the boolean true
+  - {ticker: MPWR}
+  - {ticker: CDW}
+  - {ticker: FSLR}
+  - {ticker: TYL}
+  - {ticker: ZBRA}
+  - {ticker: AKAM}
+  - {ticker: FFIV}
+  - {ticker: NTAP}
+  - {ticker: STX}
+  - {ticker: WDC}
+  - {ticker: SWKS}
+  - {ticker: TER}
+  - {ticker: JBL}
+  - {ticker: PTC}
+  - {ticker: TRMB}
+  - {ticker: VRSN}
+  - {ticker: EPAM}
+  - {ticker: ENPH}
+
+  # Communication services
+  - ticker: GOOGL
+    # Class A traded as GOOG until 2014-04-03, when GOOG was reassigned to the
+    # new class C shares. Google Inc. was replaced by Alphabet as the filer on
+    # 2015-10-02, so fundamentals come from two CIKs.
+    previous_tickers: [{ticker: GOOG, replaced_on: 2014-04-03}]
+    previous_ciks: [{cik: 1288776, replaced_on: 2015-10-02}]
+  - ticker: META
+    previous_tickers: [{ticker: FB, replaced_on: 2022-06-09}]
+  - {ticker: NFLX}
+  - {ticker: DIS}
+  - {ticker: CMCSA}
+  - {ticker: T}
+  - {ticker: VZ}
+  - {ticker: TMUS}
+  - {ticker: CHTR}
+  - {ticker: TTWO}
+  - {ticker: OMC}
+  - {ticker: LYV}
+  - {ticker: MTCH}
+  - {ticker: NWSA}
+
+  # Consumer discretionary
+  - {ticker: AMZN}
+  - {ticker: TSLA}
+  - {ticker: HD}
+  - {ticker: MCD}
+  - {ticker: NKE}
+  - {ticker: LOW}
+  - {ticker: SBUX}
+  - {ticker: TJX}
+  - {ticker: BKNG}
+  - {ticker: ORLY}
+  - {ticker: AZO}
+  - {ticker: CMG}
+  - {ticker: MAR}
+  - {ticker: HLT}
+  - {ticker: ROST}
+  - {ticker: YUM}
+  - {ticker: GM}
+  - {ticker: F}
+  - {ticker: DHI}
+  - {ticker: LEN}
+  - {ticker: EBAY}
+  - {ticker: TSCO}
+  - {ticker: ULTA}
+  - {ticker: DPZ}
+  - {ticker: BBY}
+  - {ticker: LVS}
+  - {ticker: WYNN}
+  - {ticker: MGM}
+  - {ticker: RCL}
+  - {ticker: CCL}
+  - {ticker: EXPE}
+  - {ticker: GPC}
+  - {ticker: LKQ}
+  - {ticker: POOL}
+  - {ticker: KMX}
+  - {ticker: DRI}
+  - {ticker: HAS}
+  - {ticker: PHM}
+  - {ticker: NVR}
+  - {ticker: TPR}
+  - {ticker: RL}
+  - {ticker: GRMN}
+  - {ticker: DECK}
+  - {ticker: LULU}
+
+  # Consumer staples
+  - {ticker: PG}
+  - {ticker: KO}
+  - {ticker: PEP}
+  - {ticker: WMT}
+  - {ticker: COST}
+  - {ticker: PM}
+  - {ticker: MO}
+  - {ticker: MDLZ}
+  - {ticker: CL}
+  - {ticker: KMB}
+  - {ticker: GIS}
+  - {ticker: KHC}
+  - {ticker: HSY}
+  - {ticker: SYY}
+  - {ticker: STZ}
+  - {ticker: KR}
+  - {ticker: TGT}
+  - {ticker: EL}
+  - {ticker: ADM}
+  - {ticker: CHD}
+  - {ticker: CLX}
+  - {ticker: CAG}
+  - {ticker: CPB}
+  - {ticker: SJM}
+  - {ticker: HRL}
+  - {ticker: MKC}
+  - {ticker: TSN}
+  - {ticker: TAP}
+  - ticker: KDP
+    previous_tickers: [{ticker: DPS, replaced_on: 2018-07-10}]
+  - {ticker: MNST}
+  - {ticker: DG}
+  - {ticker: DLTR}
+
+  # Energy
+  - {ticker: XOM}
+  - {ticker: CVX}
+  - {ticker: COP}
+  - {ticker: EOG}
+  - {ticker: SLB}
+  - {ticker: OXY}
+  - {ticker: PSX}
+  - {ticker: MPC}
+  - {ticker: VLO}
+  - {ticker: WMB}
+  - {ticker: KMI}
+  - {ticker: OKE}
+  - {ticker: HAL}
+  - {ticker: DVN}
+  - {ticker: FANG}
+  - {ticker: EQT}
+  - {ticker: APA}
+  - {ticker: TRGP}
+
+  # Financials
+  - {ticker: JPM}
+  - {ticker: BAC}
+  - {ticker: WFC}
+  - {ticker: C}
+  - {ticker: GS}
+  - {ticker: MS}
+  - {ticker: BLK}
+  - {ticker: SCHW}
+  - {ticker: AXP}
+  - {ticker: SPGI}
+  - {ticker: CB}
+  - {ticker: PGR}
+  - {ticker: CME}
+  - {ticker: ICE}
+  - {ticker: AON}
+  - {ticker: USB}
+  - {ticker: PNC}
+  - {ticker: TFC}
+  - {ticker: COF}
+  - {ticker: MET}
+  - {ticker: AIG}
+  - {ticker: PRU}
+  - {ticker: TRV}
+  - {ticker: ALL}
+  - {ticker: AFL}
+  - {ticker: MCO}
+  - {ticker: STT}
+  - {ticker: TROW}
+  - {ticker: NTRS}
+  - {ticker: FITB}
+  - {ticker: MTB}
+  - {ticker: HBAN}
+  - {ticker: RF}
+  - {ticker: KEY}
+  - {ticker: CFG}
+  - {ticker: SYF}
+  - {ticker: AMP}
+  - {ticker: RJF}
+  - {ticker: CINF}
+  - {ticker: L}
+  - {ticker: WRB}
+  - {ticker: HIG}
+  - {ticker: PFG}
+  - {ticker: GL}
+  - {ticker: AJG}
+  - {ticker: BRO}
+  - {ticker: NDAQ}
+  - {ticker: CBOE}
+  - {ticker: BEN}
+  - {ticker: IVZ}
+  - {ticker: FDS}
+  - {ticker: MSCI}
+  - {ticker: FIS}
+  - {ticker: GPN}
+  - {ticker: V}
+  - {ticker: MA}
+  - {ticker: PYPL}
+  - {ticker: ZION}
+  - {ticker: BRK-B}
+  - ticker: XYZ
+    previous_tickers: [{ticker: SQ, replaced_on: 2025-01-21}]
+
+  # Health care
+  - {ticker: UNH}
+  - {ticker: JNJ}
+  - {ticker: LLY}
+  - {ticker: ABBV}
+  - {ticker: MRK}
+  - {ticker: PFE}
+  - {ticker: TMO}
+  - {ticker: ABT}
+  - {ticker: DHR}
+  - {ticker: BMY}
+  - {ticker: AMGN}
+  - {ticker: GILD}
+  - {ticker: CVS}
+  - {ticker: CI}
+  - {ticker: ELV}
+  - {ticker: ISRG}
+  - {ticker: SYK}
+  - {ticker: MDT}
+  - {ticker: BSX}
+  - {ticker: VRTX}
+  - {ticker: REGN}
+  - {ticker: ZTS}
+  - {ticker: BDX}
+  - {ticker: HUM}
+  - {ticker: MCK}
+  - {ticker: CAH}
+  - {ticker: HCA}
+  - {ticker: IDXX}
+  - {ticker: IQV}
+  - {ticker: A}
+  - {ticker: MTD}
+  - {ticker: EW}
+  - {ticker: DXCM}
+  - {ticker: RMD}
+  - {ticker: BIIB}
+  - {ticker: ZBH}
+  - {ticker: STE}
+  - {ticker: BAX}
+  - {ticker: WAT}
+  - {ticker: LH}
+  - {ticker: DGX}
+  - {ticker: MRNA}
+  - {ticker: ALGN}
+  - {ticker: INCY}
+  - {ticker: HSIC}
+  - {ticker: UHS}
+  - {ticker: DVA}
+  - {ticker: CNC}
+  - {ticker: MOH}
+
+  # Industrials
+  - {ticker: GE}
+  - {ticker: HON}
+  - {ticker: UNP}
+  - {ticker: UPS}
+  - ticker: RTX
+    # United Technologies merged with Raytheon and renamed itself on this date.
+    # The CIK (101829) did not change. The old Raytheon (RTN) is in the delisted list.
+    previous_tickers: [{ticker: UTX, replaced_on: 2020-04-03}]
+  - {ticker: LMT}
+  - {ticker: BA}
+  - {ticker: CAT}
+  - {ticker: DE}
+  - {ticker: MMM}
+  - {ticker: GD}
+  - {ticker: NOC}
+  - {ticker: ITW}
+  - {ticker: EMR}
+  - {ticker: ETN}
+  - {ticker: PH}
+  - {ticker: CSX}
+  - {ticker: NSC}
+  - {ticker: FDX}
+  - {ticker: WM}
+  - {ticker: RSG}
+  - {ticker: CTAS}
+  - {ticker: PCAR}
+  - {ticker: JCI}
+  - {ticker: CMI}
+  - {ticker: ROK}
+  - {ticker: AME}
+  - {ticker: FAST}
+  - {ticker: GWW}
+  - {ticker: DOV}
+  - {ticker: XYL}
+  - {ticker: SWK}
+  - {ticker: SNA}
+  - {ticker: PNR}
+  - {ticker: IEX}
+  - {ticker: TXT}
+  - {ticker: LHX}
+  - {ticker: TDG}
+  - {ticker: CPRT}
+  - {ticker: VRSK}
+  - {ticker: EFX}
+  - {ticker: PAYX}
+  - {ticker: ADP}
+  - {ticker: ODFL}
+  - {ticker: JBHT}
+  - {ticker: CHRW}
+  - {ticker: EXPD}
+  - {ticker: URI}
+  - {ticker: PWR}
+  - {ticker: LDOS}
+  - {ticker: AOS}
+  - {ticker: MAS}
+  - {ticker: NDSN}
+  - {ticker: HII}
+  - {ticker: DAL}
+  - {ticker: UAL}
+  - {ticker: LUV}
+  - {ticker: WAB}
+  - {ticker: ROL}
+
+  # Materials
+  - {ticker: LIN}
+  - {ticker: APD}
+  - {ticker: SHW}
+  - {ticker: ECL}
+  - {ticker: FCX}
+  - {ticker: NEM}
+  - {ticker: NUE}
+  - {ticker: DD}
+  - {ticker: PPG}
+  - {ticker: IFF}
+  - {ticker: LYB}
+  - {ticker: ALB}
+  - {ticker: VMC}
+  - {ticker: MLM}
+  - {ticker: BALL}
+  - {ticker: AVY}
+  - {ticker: IP}
+  - {ticker: PKG}
+  - {ticker: MOS}
+  - {ticker: CF}
+  - {ticker: STLD}
+  - {ticker: EMN}
+
+  # Utilities
+  - {ticker: NEE}
+  - {ticker: DUK}
+  - {ticker: SO}
+  - {ticker: D}
+  - {ticker: AEP}
+  - {ticker: EXC}
+  - {ticker: SRE}
+  - {ticker: XEL}
+  - {ticker: PEG}
+  - {ticker: ED}
+  - {ticker: WEC}
+  - {ticker: ES}
+  - {ticker: EIX}
+  - {ticker: DTE}
+  - {ticker: ETR}
+  - {ticker: AEE}
+  - {ticker: PPL}
+  - {ticker: FE}
+  - {ticker: CMS}
+  - {ticker: CNP}
+  - {ticker: ATO}
+  - {ticker: NI}
+  - {ticker: LNT}
+  - {ticker: PNW}
+  - {ticker: AES}
+  - {ticker: NRG}
+
+  # Real estate
+  - {ticker: PLD}
+  - {ticker: AMT}
+  - {ticker: CCI}
+  - {ticker: EQIX}
+  - {ticker: PSA}
+  - {ticker: SPG}
+  - {ticker: O}
+  - {ticker: WELL}
+  - {ticker: DLR}
+  - {ticker: VTR}
+  - {ticker: ARE}
+  - {ticker: ESS}
+  - {ticker: MAA}
+  - {ticker: UDR}
+  - {ticker: CPT}
+  - {ticker: BXP}
+  - {ticker: KIM}
+  - {ticker: REG}
+  - {ticker: FRT}
+  - {ticker: HST}
+  - {ticker: IRM}
+  - {ticker: EXR}
+  - {ticker: INVH}
+  - {ticker: SBAC}
+  - {ticker: WY}
+
+  # Delisted during the sample: acquired
+  - {ticker: TWTR, cik: 1418091, status: delisted, reason: acquired}
+  - {ticker: CELG, cik: 816284, status: delisted, reason: acquired}
+  - {ticker: RHT, cik: 1087423, status: delisted, reason: acquired}
+  - {ticker: XLNX, cik: 743988, status: delisted, reason: acquired}
+  - {ticker: ATVI, cik: 718877, status: delisted, reason: acquired}
+  - {ticker: TWX, cik: 1105705, status: delisted, reason: acquired}
+  - {ticker: LNKD, cik: 1271024, status: delisted, reason: acquired}
+  - {ticker: EMC, cik: 790070, status: delisted, reason: acquired}
+  - {ticker: WFM, cik: 865436, status: delisted, reason: acquired}
+  - {ticker: KSU, cik: 54480, status: delisted, reason: acquired}
+  - {ticker: TIF, cik: 98246, status: delisted, reason: acquired}
+  - {ticker: MXIM, cik: 743316, status: delisted, reason: acquired}
+  - {ticker: CTXS, cik: 877890, status: delisted, reason: acquired}
+  - {ticker: VMW, cik: 1124610, status: delisted, reason: acquired}
+  - {ticker: SGEN, cik: 1060736, status: delisted, reason: acquired}
+  - {ticker: SPLK, cik: 1353283, status: delisted, reason: acquired}
+  - {ticker: PXD, cik: 1038357, status: delisted, reason: acquired}
+  - {ticker: HES, cik: 4447, status: delisted, reason: acquired}
+  - {ticker: DFS, cik: 1393612, status: delisted, reason: acquired}
+  - {ticker: JNPR, cik: 1043604, status: delisted, reason: acquired}
+  - {ticker: ANSS, cik: 1013462, status: delisted, reason: acquired}
+  - {ticker: RTN, cik: 1047122, status: delisted, reason: acquired}
+  - {ticker: PX, cik: 884905, status: delisted, reason: acquired}
+  - {ticker: COL, cik: 1137411, status: delisted, reason: acquired}
+  - {ticker: ESRX, cik: 1532063, status: delisted, reason: acquired}
+  - {ticker: AET, cik: 1122304, status: delisted, reason: acquired}
+  - {ticker: CA, cik: 356028, status: delisted, reason: acquired}
+  - {ticker: ALXN, cik: 899866, status: delisted, reason: acquired}
+  - {ticker: CERN, cik: 804753, status: delisted, reason: acquired}
+  - {ticker: ABMD, cik: 815094, status: delisted, reason: acquired}
+  - {ticker: BHI, cik: 808362, status: delisted, reason: acquired}
+  - {ticker: TWC, cik: 1377013, status: delisted, reason: acquired}
+  - {ticker: KRFT, cik: 1545158, status: delisted, reason: acquired}
+  - {ticker: AGN, cik: 1578845, status: delisted, reason: acquired}
+  - {ticker: MYL, cik: 1623613, status: delisted, reason: acquired}
+  - {ticker: NLSN, cik: 1492633, status: delisted, reason: acquired}
+  - {ticker: MRO, cik: 101778, status: delisted, reason: acquired}
+  - {ticker: CTLT, cik: 1596783, status: delisted, reason: acquired}
+  - {ticker: DRE, cik: 783280, status: delisted, reason: acquired}
+  - {ticker: SCG, cik: 754737, status: delisted, reason: acquired}
+  - {ticker: EA, cik: 712515, status: delisted, reason: acquired}
+  - {ticker: HOLX, cik: 859737, status: delisted, reason: acquired}
+  # Tiingo shows these three ending in 2026. I have not confirmed why, so the
+  # reason is left as unconfirmed rather than guessed.
+  - ticker: WBD
+    cik: 1437107
+    status: delisted
+    reason: unconfirmed
+    previous_tickers: [{ticker: DISCA, replaced_on: 2022-04-11}]
+  - {ticker: CTRA, cik: 858470, status: delisted, reason: unconfirmed}
+  - {ticker: AVB, cik: 915912, status: delisted, reason: unconfirmed}
+  # These two tickers were later reissued to other companies. Tiingo serves the
+  # new owner's history under the old symbol, so the ingestion check is expected
+  # to reject them. I keep them in the config so the gap is measured, not hidden.
+  - {ticker: APC, cik: 773910, status: delisted, reason: acquired}
+  - {ticker: STI, cik: 750556, status: delisted, reason: acquired}
+
+  # Delisted during the sample: bankrupt. Tiingo keeps the history under the OTC ticker.
+  - {ticker: SIVB, tiingo_ticker: SIVBQ, cik: 719739, status: delisted, reason: bankrupt}
+  - {ticker: BBBY, tiingo_ticker: BBBYQ, cik: 886158, status: delisted, reason: bankrupt}
+  - {ticker: SHLD, tiingo_ticker: SHLDQ, cik: 1310067, status: delisted, reason: bankrupt}
+  - {ticker: ENDP, tiingo_ticker: ENDPQ, cik: 1593034, status: delisted, reason: bankrupt}
+  - {ticker: MNK, tiingo_ticker: MNKKQ, cik: 1567892, status: delisted, reason: bankrupt}
+  - {ticker: WFT, tiingo_ticker: WFTIQ, cik: 1603923, status: delisted, reason: bankrupt}
+  - {ticker: RAD, tiingo_ticker: RADCQ, cik: 84129, status: delisted, reason: bankrupt}
+
+# Symbols the synthetic tick generator produces trades and quotes for.
+# Each must also be in `securities` so ticks anchor to real daily bars.
+tick_symbols:
+  [AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA, AVGO, JPM, V,
+   MA, UNH, XOM, JNJ, PG, HD, COST, ABBV, LLY, MRK,
+   PEP, KO, WMT, BAC, CVX, ADBE, CRM, NFLX, AMD, INTC,
+   CSCO, ORCL, QCOM, TXN, DIS, CMCSA, T, VZ, PFE, NKE,
+   MCD, WFC, C, GS, MS, BA, CAT, GE, HON, IBM]

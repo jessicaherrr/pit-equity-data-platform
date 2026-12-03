@@ -1,0 +1,67 @@
+# Curated XBRL concepts for the point-in-time fundamentals table.
+#
+# Companies tag the same economic number with different concepts, and many
+# switched tags over time (most revenue tags moved to
+# RevenueFromContractWithCustomer... when ASC 606 took effect in 2018).
+# For each filing and period I take the first concept in the list that the
+# filing actually reports. The order is my judgment of which tag is closest
+# to the number I want.
+#
+# kind:
+#   duration  flow over a period (income statement, cash flow)
+#   instant   balance at a point in time (balance sheet, cover page)
+
+metrics:
+  revenue:
+    kind: duration
+    unit: USD
+    concepts:
+      - us-gaap:Revenues
+      - us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax
+      - us-gaap:SalesRevenueNet
+      - us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax
+      - us-gaap:SalesRevenueGoodsNet
+      - us-gaap:SalesRevenueServicesNet
+
+  net_income:
+    kind: duration
+    unit: USD
+    concepts:
+      - us-gaap:NetIncomeLoss
+      - us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic
+      - us-gaap:ProfitLoss
+
+  operating_cash_flow:
+    kind: duration
+    unit: USD
+    concepts:
+      - us-gaap:NetCashProvidedByUsedInOperatingActivities
+      - us-gaap:NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+
+  total_assets:
+    kind: instant
+    unit: USD
+    concepts:
+      - us-gaap:Assets
+
+  total_equity:
+    kind: instant
+    unit: USD
+    concepts:
+      - us-gaap:StockholdersEquity
+      - us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest
+
+  shares_outstanding:
+    kind: instant
+    unit: shares
+    concepts:
+      # Cover-page count, dated a few weeks after the period end. It is the
+      # freshest share count in the filing.
+      - dei:EntityCommonStockSharesOutstanding
+      - us-gaap:CommonStockSharesOutstanding
+
+# Duration facts are classified by length so annual and quarterly values never mix.
+# 52/53-week fiscal years land at 364 or 371 days, inside the annual band.
+period_types:
+  quarter: [80, 100]
+  annual: [350, 380]
